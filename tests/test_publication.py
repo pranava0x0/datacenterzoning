@@ -6,12 +6,14 @@ import re
 import sys
 import unittest
 import zipfile
+from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 R = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(R / 'scripts'))
-from pipeline.publish_site import feature_rows, build, moratorium_page, BASE
+from pipeline.publish_site import feature_rows, build, recent_rules, BASE
+from pipeline.siting_guide import register_status
 from lib.telecom_evidence import parse_vdot
 
 
@@ -46,6 +48,66 @@ class Publication(unittest.TestCase):
         self.assertIn('class="moratorium-table" role="region" aria-label="Moratorium timeline" tabindex="0"><table>', page)
         self.assertIn('.moratorium-table{max-width:100%;overflow-x:auto}', page)
 
+    def test_community_guide_keeps_measures_sources_and_coverage_distinct(self):
+        index = (self.site / 'index.html').read_text()
+        self.assertIn('id="pauses" href="moratoria.html"', index.split('</header>')[0])
+        page = (self.site / 'moratoria.html').read_text()
+        keys = re.findall(r'class="place" data-key="([^"]+)"', page)
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(page.count('Baltimore city, MD</strong>'), 1)
+        self.assertIn('data-alias="24510"', page)
+        register = json.loads((R / 'output/ordinance/moratoria.json').read_text())
+        for action in register['actions']:
+            self.assertIn('href="' + escape(action['url']) + '"', page)
+        timeline = page.split('<tbody>')[1].split('</tbody>')[0]
+        self.assertEqual(timeline.count('<tr>'), len(register['measures']))
+        self.assertEqual(timeline.count('Santa Fe County, NM'), 1)
+        self.assertNotIn('Fort Worth', timeline)
+        self.assertNotIn('>in effect<', timeline)
+        self.assertNotIn('2026-09-05', timeline)
+        self.assertIn('2027-04-22', timeline)
+        self.assertNotIn('2026-12-24', timeline)
+        self.assertIn('The original term expired November 5', page)
+        self.assertIn('Proposed · no adoption verified', page)
+        self.assertIn('RES0224-2026', page)
+        self.assertIn('Virginia Code §15.2-2209.5', page)
+        self.assertIn('NC §160D-107', page)
+        self.assertIn('RCW 36.70A.390', page)
+        self.assertIn('44 of 272', page)
+
+    def test_unverified_actions_and_end_dates_do_not_imply_current_status(self):
+        measure = dict(verified_actions=0, held_actions=1, end='2026-09-05')
+        self.assertEqual(register_status(measure), 'Action evidence held')
+        measure.update(verified_actions=1)
+        self.assertEqual(register_status(measure), 'Some actions unverified')
+        measure.update(held_actions=0)
+        self.assertIn('passed', register_status(measure))
+        measure.update(end='unknown')
+        self.assertEqual(register_status(measure), 'End unconfirmed')
+
+    def test_sedgwick_update_preserves_earlier_end_and_excerpt(self):
+        actions = [a for a in self.csv('ordinance-moratorium-actions.csv')
+                   if a['measure_id'] == 'ks-sedgwick-county-dc-interim-control']
+        old, new = actions[3:5]
+        self.assertEqual((old['ends'], new['ends']), ('2026-12-24', '2027-04-22'))
+        self.assertEqual((new['date'], new['effective']), ('2026-12-02', 'unknown'))
+        self.assertEqual(new['instrument_status'], 'adoption reported by issuer')
+        self.assertIn('excerpt', new['locator'])
+        self.assertEqual(hashlib.sha256((new['evidence'] + '\n').encode()).hexdigest(), new['source_sha256'])
+        self.assertEqual(new['check'], 'source_match')
+
+    def test_seattle_uses_the_pinned_signed_copy(self):
+        actions = self.csv('ordinance-moratorium-actions.csv')
+        seattle = [a for a in actions if a['measure_id'] == 'wa-seattle-dc-moratorium']
+        self.assertEqual(len(seattle), 1)
+        action = seattle[0]
+        rules = json.loads((self.d / 'data-center-research.json').read_text())
+        rule = next(r for r in rules if r['id'] == 'wa-seattle-moratorium')
+        self.assertEqual((action['url'], action['source_sha256']), (rule['url'], rule['sha256']))
+        self.assertEqual((action['check'], action['date'], action['effective'], action['ends']),
+                         ('source_match', '2026-06-09', '2026-06-11', '2027-06-11'))
+        self.assertIn('legistar2.granicus.com', action['locator'])
+
     def test_recent_rules_require_adopted_status_and_passing_source_check(self):
         base = dict(state='VA', jurisdiction='Example', topic='noise',
                     adopted='2026-01-01', check='snapshot_match')
@@ -54,7 +116,7 @@ class Publication(unittest.TestCase):
         for status in ('agency_guidance', 'official_adoption_summary', 'issued_permit'):
             rows.append(dict(base, id=status, document_status=status))
         rows.append(dict(base, id='held-rule', document_status='adopted', check='source_changed'))
-        page = moratorium_page(rows)
+        page = recent_rules(rows)
         self.assertIn('records.html#adopted-rule', page)
         self.assertIn('records.html#visual-rule', page)
         for row in rows[2:]:

@@ -1,0 +1,82 @@
+<style>
+#siting{margin-block:1rem;overflow-wrap:anywhere}
+#siting h2{font-size:1.5rem;margin-bottom:.4rem}
+#siting p{line-height:1.42;margin:.45rem 0}
+#siting small,.place span{display:block;color:var(--dim);font-size:.88rem}
+#siting input{width:100%;font-size:1rem;min-height:44px;padding:.5rem .75rem}
+#siting summary{padding:.65rem 0;font-weight:600;color:var(--link)}
+#siting summary:hover{text-decoration:underline}
+#siting .place{background:var(--surface);border:1px solid var(--line);padding:0 .8rem;border-radius:6px}
+#siting .place[open]{border-color:var(--moss);padding-bottom:.5rem}
+#siting .place[open]>summary{border-bottom:1px solid var(--line)}
+.place strong{font-size:1.05rem}.place ol{padding-left:1.2rem}
+#matches{display:grid;gap:.4rem;margin:.4rem 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start}
+#matches .place[open]{grid-column:1/-1}
+#siting button{min-height:44px;font-size:1rem}
+#siting .search{display:flex;gap:.4rem;margin-top:.6rem}
+#siting .search input{min-width:0}
+</style>
+<section id="siting" aria-labelledby="place-title">
+<h2 id="place-title"><label for="find-place">Find your community</label></h2>
+<small>Partial coverage · {{measures}} pause records · {{reviews}} selected reviews on {{reviewed}} · Other status checks date to November 2026 · <a href="#timeline">Timeline</a> · <a href="#recent">Recent rules</a></small>
+<div class="search" hidden><input type="search" id="find-place" placeholder="City, county, state code or GEOID"><button id="clear-place">Clear</button></div>
+<p id="found" role="status"></p>
+<p id="missing" hidden>Outside this sample. Check city limits and county authority in the <a href="coverage.html">jurisdiction directory</a>. A missing entry cannot rule out a restriction.</p>
+<details><summary>How to check a site, noise and water</summary>
+<p>Use the parcel number to confirm the governing city, town or county, zoning district and prior approvals. A mailing address can cross a zoning or utility boundary.</p>
+<p>Which applications does a pause cover? Look for the signed text, effective date, exemptions, early end conditions and later votes. A hearing date alone does not establish adoption.</p>
+<p>Ask for the site plan, nighttime sound study at nearby homes, generator test schedule and follow-up measurements. Compare peak and average water demand, cooling method, supply commitment and wastewater approval.</p>
+<p>{{coverage}} priority jurisdictions have a reviewed data center zoning pathway. This sample cannot establish national completeness, current enforcement or parcel eligibility. <a href="downloads/ordinance-target-coverage.csv">Coverage</a> · <a href="downloads/ordinance-moratorium-actions.csv">Action evidence</a></p>
+</details>
+<div id="matches">{{cards}}</div>
+<button id="show-places" hidden>Show all matches</button>
+</section>
+<script>
+(() => {
+  const field = document.getElementById('find-place');
+  const found = document.getElementById('found');
+  const more = document.getElementById('show-places');
+  const places = Array.from(document.querySelectorAll('#matches .place'));
+  field.parentElement.hidden = false;
+  const byId = id => places.find(p => p.dataset.key === id || (id && p.dataset.alias === id));
+  function show(all = false, selected = null) {
+    const query = field.value.trim().toLowerCase();
+    const exact = selected || byId(query);
+    const state = query.length === 2 && places.some(p => p.dataset.state.toLowerCase() === query);
+    const hits = exact ? [exact] : places.filter(p => {
+      const name = p.querySelector('strong').textContent.toLowerCase();
+      return state ? p.dataset.state.toLowerCase() === query : name.includes(query);
+    });
+    const visible = new Set(all ? hits : hits.slice(0, 5));
+    for (const p of places) {
+      p.hidden = !visible.has(p);
+      p.open = hits.length === 1 && !p.hidden;
+    }
+    document.getElementById('missing').hidden = hits.length > 0;
+    more.hidden = visible.size === hits.length;
+    found.textContent = query ? hits.length + (hits.length === 1 ? ' match' : ' matches') : 'Selected places';
+  }
+  function restore() {
+    if ((location.hash === '#timeline' || location.hash === '#recent') && found.textContent) return;
+    const params = new URLSearchParams(location.hash.slice(1));
+    const id = params.get('id');
+    const selected = byId(id);
+    field.value = selected ? selected.querySelector('strong').textContent : id || params.get('state') || params.get('q') || '';
+    show(false, selected);
+    if (selected && document.getElementById('siting').getBoundingClientRect().top < 0) {
+      document.getElementById('siting').scrollIntoView();
+    }
+  }
+  function search() {
+    const query = field.value.trim();
+    const fragment = query ? '#' + new URLSearchParams({q:query}) : '';
+    history.replaceState(null, '', location.href.split('#')[0] + fragment);
+    show();
+  }
+  field.addEventListener('input', search);
+  document.getElementById('clear-place').onclick = () => { field.value = ''; search(); field.focus(); };
+  more.onclick = () => show(true);
+  window.addEventListener('hashchange', restore);
+  restore();
+})();
+</script>
