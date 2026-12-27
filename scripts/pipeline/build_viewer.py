@@ -34,6 +34,8 @@ def main():
         prepare_labels(rules,hi)
     else:
         geo=national(rules,hi,assigned(V/'geography.js'))
+    from pipeline.siting_guide import card_notes
+    rules['sitingNotes'] = card_notes(rules['rules'])
     bundles=[pack('geo',geo),pack('rules',rules),pack('index',hi),pack('telecom',assigned(V/'telecom.js'))]
     for state in hi['areas']:
         for suffix in ('','-details'):

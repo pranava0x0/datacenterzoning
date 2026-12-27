@@ -19,16 +19,16 @@
     "published": 392,
     "adopted": 66,
     "effective": 55,
-    "expires": 15,
+    "expires": 16,
     "ordinance_no": 122,
     "supersedes": 0
   },
   "moratoria": {
-    "as_of": "2026-11-29",
+    "as_of": "2026-12-27",
     "measures": 24,
-    "complete": 10,
-    "actions": 31,
-    "verified_actions": 20,
+    "complete": 11,
+    "actions": 32,
+    "verified_actions": 22,
     "dc_specific": {
       "True": 19,
       "broader": 5

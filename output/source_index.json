@@ -2894,5 +2894,15 @@
     "text_sha256": "bbd516f259a8664988b9a5ade58494c3b73f78fa0f5f5e0f643c2e16e49aff1e",
     "bytes": 1271394,
     "adapter": "pdf"
+  },
+  "https://www.sedgwickcounty.org/communications/news-releases/this-week-in-sedgwick-county-dec-2-2026/": {
+    "url": "https://www.sedgwickcounty.org/communications/news-releases/this-week-in-sedgwick-county-dec-2-2026/",
+    "resolved": "https://www.sedgwickcounty.org/communications/news-releases/this-week-in-sedgwick-county-dec-2-2026/",
+    "fetched_at": "2026-12-27T15:29:51+00:00",
+    "sha256": "ca03c061337ea779afec838748f3a584c9805141d9216f0d4a6c927cffdf4cd9",
+    "text_sha256": "ca03c061337ea779afec838748f3a584c9805141d9216f0d4a6c927cffdf4cd9",
+    "bytes": 103,
+    "adapter": "text_excerpt",
+    "capture_method": "Official publisher text excerpt from web reader, Board of County Commissioners data centers item only. SHA-256 covers the UTF-8 item plus LF, not the full page."
   }
 }
