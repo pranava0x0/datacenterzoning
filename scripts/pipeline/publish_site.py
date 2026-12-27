@@ -14,6 +14,7 @@ import shutil
 import zipfile
 from collectors.virginia.statewide.telecom_right_of_way import csv_write
 from pipeline.audit_score import write_report
+from pipeline.siting_guide import card_notes, guide, link, measure_key, register_status
 from pipeline.national_research_status import build as research_status
 from pipeline.export_compass_contract import export as compass_interchange
 from pipeline.build_explorer import render as render_explorer
@@ -62,25 +63,32 @@ def moratorium_page(rules):
     reg = json.loads((R / 'output/ordinance/moratoria.json').read_text())
     as_of = date.fromisoformat(reg['as_of'])
     day = lambda v: date.fromisoformat(v) if re.fullmatch(r'\d{4}-\d{2}-\d{2}', v or '') else None
-    dated = [(m, day(m['start']), day(m['end']) or (as_of if m['end'].startswith('open') else None)) for m in reg['measures']]
+    dated = [(m, day(m['start']), day(m['end']) or (day(m['end'][-10:]) if m['end'].startswith('open') else None)) for m in reg['measures']]
     span = [d for _, a, b in dated for d in (a, b) if d]
     lo, hi = min(span), max(span + [as_of])
     pct = lambda d: round(100 * (d - lo).days / max(1, (hi - lo).days), 1)
     rows = []
+    rules_by_id = {r['id']: r for r in rules}
     for m, a, b in sorted(dated, key=lambda x: (x[1] or date.max, x[0]['jurisdiction'])):
         if a and b:
             bar = f'<span class="mbar" style="margin-left:{pct(a)}%;width:{max(1, pct(b) - pct(a))}%"></span>'
         else:
             bar = '<span class="mnote">start or end not verified</span>'
         scope = {True: 'data centers', 'broader': 'broader class', False: 'not data-center specific'}[m['dc_specific']]
-        rows.append('<tr><td>' + html.escape(m['jurisdiction'] + ', ' + m['state']) + '</td><td>' + html.escape(m['start']) + '</td><td>' + html.escape(m['end']) + '</td><td>' + str(m['extensions']) + '</td><td>' + scope + '</td><td>' + html.escape(m['status']) + '</td><td class="mtrack">' + bar + '</td><td>' + (' '.join('<a href="' + html.escape(u, quote=True) + '">record</a>' for u in m.get('tracker_links', [])) or 'none') + '</td></tr>')
-    recent = sorted((r for r in rules if r['check'] in ('snapshot_match', 'visual_source_check') and r['document_status'] == 'adopted' and (r.get('adopted') or r.get('effective'))), key=lambda r: max(r.get('adopted') or '', r.get('effective') or ''), reverse=True)[:40]
-    changes = ''.join('<li>' + html.escape(max(r.get('adopted') or '', r.get('effective') or '')) + ' · ' + html.escape(r['jurisdiction'] + ', ' + r['state']) + ': <a href="records.html#' + html.escape(r['id'], quote=True) + '">' + html.escape(r.get('card_title') or r['topic']) + '</a></li>' for r in recent)
+        key = measure_key(m, rules_by_id)
+        place = f'<a href="#id={html.escape(key)}">' + html.escape(m['jurisdiction'] + ', ' + m['state']) + '</a>'
+        rows.append('<tr><td>' + place + '</td><td>' + html.escape(m['start']) + '</td><td>' + html.escape(m['end']) + '</td><td>' + str(m['extensions']) + '</td><td>' + scope + '</td><td>' + html.escape(register_status(m)) + '</td><td class="mtrack">' + bar + '</td><td>' + (' '.join('<a href="' + html.escape(u, quote=True) + '">record</a>' for u in m.get('tracker_links', [])) or 'none') + '</td></tr>')
     style = '<style>.moratorium-table{max-width:100%;overflow-x:auto}.moratorium-table:focus-visible{outline:2px solid currentColor;outline-offset:2px}.mtrack{min-width:12rem}.mbar{display:block;height:.6rem;background:currentColor;opacity:.55;border-radius:2px}.mnote{font-size:.8rem}</style>'
-    return (style + f'<p>As of {reg["as_of"]}. Start is the verified adoption date; end is the latest verified stated end, or "open as of" the register date. An action whose quote does not match its archived source is held and does not set a date. Timeline runs {lo} to {hi}. The <a href="https://pranava0x0.github.io/datacenterpolicy/#moratoriums">Data Center Policy Tracker</a> column links the companion tracker’s record for quick reference; it is a cross-reference, not the cited source.</p>'
-            '<div class="moratorium-table" role="region" aria-label="Moratorium timeline" tabindex="0"><table><thead><tr><th>Jurisdiction</th><th>Start</th><th>End</th><th>Extensions</th><th>Covers</th><th>Status</th><th>Timeline</th><th>Policy tracker</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table></div>'
-            + review_section() +
-            '<h2>Most recently adopted or effective rules</h2><p>Published rules with a recorded adoption or effective date; most rules have neither (see ordinance-editions.csv).</p><ul>' + changes + '</ul>')
+    return (style + guide(reg, rules_by_id, ordinance_targets()) +
+            f'<h2 id="timeline">Moratorium timeline</h2><p>Edition {reg["as_of"]}. Bars run from adoption to a stated or calculated end, or the last recorded check for open terms. Check effective dates and early ends above. Held actions set no dates. The <a href="https://pranava0x0.github.io/datacenterpolicy/#moratoriums">policy tracker</a> is a cross-reference. Timeline runs {lo} to {hi}.</p>'
+            '<div class="moratorium-table" role="region" aria-label="Moratorium timeline" tabindex="0"><table><thead><tr><th>Jurisdiction</th><th>Adopted</th><th>Recorded end</th><th>Extensions</th><th>Covers</th><th>Status</th><th>Timeline</th><th>Policy tracker</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table></div>'
+            + review_section() + '<section id="recent">' + recent_rules(rules) + '</section>')
+
+
+def recent_rules(rules):
+    recent = sorted((r for r in rules if r['check'] in ('snapshot_match', 'visual_source_check') and r['document_status'] == 'adopted' and (r.get('adopted') or r.get('effective'))), key=lambda r: max(r.get('adopted') or '', r.get('effective') or ''), reverse=True)[:40]
+    changes = ''.join('<li>' + html.escape(' · '.join(label + ' ' + r[k] for k, label in [('adopted', 'Adopted'), ('effective', 'Effective')] if r.get(k))) + ' · ' + html.escape(r['jurisdiction'] + ', ' + r['state']) + ': <a href="records.html#' + html.escape(r['id'], quote=True) + '">' + html.escape(r.get('card_title') or r['topic']) + '</a></li>' for r in recent)
+    return ('<h2>Most recently adopted or effective rules</h2><p>Published rules with a recorded adoption or effective date; most rules have neither (see ordinance-editions.csv).</p><ul>' + changes + '</ul>')
 
 
 def page(title, description, body, path):
@@ -202,8 +210,22 @@ def build():
     index = index.replace('</head>', metadata + '<script type="application/ld+json">' + json.dumps(structured) + '</script></head>')
     # Local development links into ../docs are replaced with actual public destinations.
     index = re.sub(r'href="\.\./docs/[^"]+"', 'href="about.html"', index)
-    # The moratorium timeline is a generated static page, so the link is added to the published index only.
     index = index.replace('<a href="coverage.html">Jurisdiction directory</a>', '<a href="coverage.html">Jurisdiction directory</a><a href="moratoria.html">Moratoria</a>', 1)
+    # Only the published artifact includes the guide. Carry the atlas jurisdiction on navigation.
+    index = index.replace('</header>', """
+        <a id="pauses" href="moratoria.html">Moratoria</a></header>
+        <style>header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+        #pauses{color:white;padding:.6rem 0;font-weight:600}
+        @media print{#pauses{display:none}}</style>""", 1)
+    index = index.replace('</body>', """<script>
+        for (const shortcut of document.querySelectorAll('a[href="moratoria.html"]')) {
+          shortcut.addEventListener('click', function () {
+            const id = document.getElementById('jur').value;
+            const state = document.getElementById('state').value;
+            this.href = 'moratoria.html' + (id ? '#id=' + encodeURIComponent(id) : state ? '#state=' + state : '');
+          });
+        }
+    </script></body>""", 1)
     index = index.replace('<noscript>', '<noscript><p>Browse the <a href="records.html">ordinance index</a> or <a href="downloads.html">download the datasets</a> without JavaScript.</p>')
     (SITE / 'index.html').write_text(index)
     dc, tc, va = coverage['data_center'], coverage['fiber_telecom'], coverage['fiber_telecom_virginia']
@@ -226,10 +248,17 @@ def build():
     about += '<p><a href="accuracy.html">Independent accuracy audit and review progress</a></p>'
     (SITE / 'about.html').write_text(page('Methods, coverage and limits', 'How the atlas separates ordinances, requirements, permit actions and two technology collections.', about, 'about.html'))
     articles = []
+    notes = card_notes(rules)
     for r in rules:
         if r['check'] not in ('snapshot_match', 'visual_source_check'):
             continue
-        articles.append('<article id="' + html.escape(r['id'], quote=True) + '"><h2>' + html.escape(r.get('card_title') or r['topic']) + '</h2><p>' + html.escape(r['jurisdiction'] + ', ' + r['state'] + ' · ' + r['document_status']) + '</p><p>' + html.escape(r['summary']) + '</p><p><a href="' + html.escape(r['url'], quote=True) + '">Official source</a> · ' + html.escape(r['locator']) + '</p></article>')
+        note = notes.get(r['id'])
+        update = ''
+        if note:
+            source = link(note['source'], note['label'])
+            local = link('moratoria.html#id=' + r['map_geoid'], 'Community guide')
+            update = f"<p><strong>{html.escape(note['status'])}</strong> · {source} · {local}</p>"
+        articles.append('<article id="' + html.escape(r['id'], quote=True) + '"><h2>' + html.escape(r.get('card_title') or r['topic']) + '</h2><p>' + html.escape(r['jurisdiction'] + ', ' + r['state'] + ' · ' + r['document_status']) + '</p><p>' + html.escape(r['summary']) + '</p><p><a href="' + html.escape(r['url'], quote=True) + '">Official source</a> · ' + html.escape(r['locator']) + '</p>' + update + '</article>')
     (SITE / 'records.html').write_text(page('Data-center ordinance index', 'Cited summaries of data-center ordinances and permitting requirements, readable without JavaScript.', '<p>Data-center records only. Agency guidance and individual decisions are labeled. <a href="index.html#view=telecom">Fiber and telecom ROW records</a> have a separate collection.</p>' + ''.join(articles), 'records.html'))
     (SITE / 'moratoria.html').write_text(page('Data center moratoria and recent changes', 'Dated register of data center moratoria with extensions and end dates, and rules adopted or effective most recently.', moratorium_page(rules), 'moratoria.html'))
     def telecom_article(r):

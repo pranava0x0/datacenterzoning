@@ -12,6 +12,13 @@ function threshold(t){const unit=unitWords[String(t.unit||'').toLowerCase()]||t.
 function conditions(r){const th=(r.thresholds||[]).map(threshold),out=th.length?th:r.trigger?[String(r.trigger).replace(/\.$/,'')]:[];for(const p of r.pathways||[])if(p.qualifier&&!out.includes(p.qualifier)&&!(th.length&&/\d{4,}/.test(p.qualifier)))out.push(p.qualifier);return out}
 function card(r){const panel=el('article',null,'rowcard'),head=el('div',null,'cardhead'),linkOut=linkTo('Source',r.url);head.append(el('h3',r.card_title),linkOut);linkOut.setAttribute('aria-label','Source for '+r.card_title);
  const wl=el('p',whereLine(r.jurisdiction,r.state,r.card_issuer),'where');const meta=el('div',null,'meta');meta.append(wl);if(r.scope_class==='general')meta.append(el('span','General rule','tag'));panel.append(head,meta,el('p',(ok(r)?'':'Not yet verified. ')+r.card_sentence,'strip brief'));
+ const note=A.sitingNotes?.[r.id];
+ if(note){
+  const update=el('p',null,'strip');
+  update.append(el('strong',note.status),' · ',linkTo(note.label,note.source));
+  if($('pauses')){const guide=el('a','Community guide');guide.href='moratoria.html#id='+encodeURIComponent(jkey(r));update.append(' · ',guide)}
+  panel.append(update)
+ }
  const e=el('details',null,'record'),body=el('div',null,'recbody'),dl=el('dl'),src=el('span');src.append(linkTo('Open the source document ↗',r.url));
  for(const [k,label] of [['primary_document','Governing document'],['corroborating_url','Corroborating source']])if(r[k])src.append(' · ',linkTo(label+' ↗',r[k]));
  appendField(dl,'Source document',src);appendField(dl,'Where in the source',r.locator);

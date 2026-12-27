@@ -201,8 +201,23 @@ try{
  profile='moratoria';
  for(const width of [1320,768,390,360]){
   await c('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<651});
-  await c('Page.navigate',{url:base.replace('/viewer/','/_site/')+'moratoria.html'});
+  await navigate(base.replace('/viewer/','/_site/')+'index.html#state=VA&id=51550');
+  assert(await ev("document.querySelector('#pauses').getBoundingClientRect().bottom < innerHeight && document.documentElement.scrollWidth<=innerWidth+1"),'guide reachable from atlas header '+width);
+  await ev("document.querySelector('#pauses').click()");
   await until("document.readyState==='complete' && !!document.querySelector('.moratorium-table')");
+  await until("document.querySelector('.place[open]')?.dataset.key==='51550'");
+  assert(await ev("document.querySelectorAll('.place:not([hidden])').length===1 && document.querySelector('.place[open]').textContent.includes('Hearing pause')"),'atlas jurisdiction carries into guide '+width);
+  await ev("document.querySelector('.place[open] details summary').click()");
+  assert(await ev("document.querySelector('.place[open] details[open]').textContent.includes('groundwater')"),'local water tools open '+width);
+  await ev("document.querySelector('.place[open] a[href*=\"id=51\"]').click()");
+  await until("document.querySelector('.place[open]')?.dataset.key==='51'");
+  for(const [query,expected] of [['Fort Worth','Proposed'],['Sedgwick County','April 22, 2027'],['Seattle','effective June 11']]){
+   await ev("document.querySelector('#find-place').value="+q(query)+";document.querySelector('#find-place').dispatchEvent(new Event('input'))");
+   assert(await ev("document.querySelector('.place[open]')?.textContent.includes("+q(expected)+")"),query+' guide status '+width);
+  }
+  await ev("document.querySelector('#find-place').value='missing place';document.querySelector('#find-place').dispatchEvent(new Event('input'))");
+  assert(await ev("!document.querySelector('#missing').hidden && !document.querySelector('.place[open]')"),'no match makes no negative claim '+width);
+  await ev("document.querySelector('#clear-place').click()");
   assert(await ev("document.documentElement.scrollWidth")<=width+1,'moratoria stays within viewport '+width);
   assert(await ev("document.querySelector('.moratorium-table').getAttribute('aria-label')==='Moratorium timeline' && document.querySelector('.moratorium-table').tabIndex===0"),'timeline scroll region is named and focusable '+width);
   await ev("document.querySelector('.moratorium-table').focus()");

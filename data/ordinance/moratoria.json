@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-29",
+  "as_of": "2026-12-27",
   "measures": [
     {
       "measure_id": "tn-nashville-dc-moratorium",
@@ -70,8 +70,8 @@
           "pauses": "filing, acceptance, processing or approval of applications to establish or expand data centers (principal or accessory) or change of use to data centers, citywide",
           "exemptions": "expansion of an operating facility by no more than 20 MVA if it is a data center or fails the definition only because existing capacity is 20 MVA or less",
           "instrument": "Ordinance 127447 (CB 121214)",
-          "url": "https://legistar2.granicus.com/seattle/attachments/0b99019e-318e-4756-a162-342862448e26.pdf",
-          "locator": "Ord 127447 Sec. 4, PDF p. 5; passed 2026-06-09 and signed 2026-06-11 per Legistar API https://webapi.legistar.com/v1/seattle/matters/17150/histories",
+          "url": "https://seattle.legistar.com/View.ashx?M=F&ID=15591933&GUID=FF4AF581-2436-47CB-82BA-B0AC4D72590F",
+          "locator": "Ord 127447 §§4, 9, 12 and signatures, PDF pp. 5–6. End calculated at 365 days, subject to early termination or renewal. Original attachment https://legistar2.granicus.com/seattle/attachments/0b99019e-318e-4756-a162-342862448e26.pdf (unarchived). Passed 2026-06-09 and signed 2026-06-11 per Legistar API https://webapi.legistar.com/v1/seattle/matters/17150/histories",
           "evidence": "The moratorium set forth in this ordinance shall be in effect for a period of 365 days from the effective date of this ordinance",
           "instrument_status": "signed or recorded"
         }
@@ -641,10 +641,10 @@
       ],
       "covered_use": "temporarily suspending consideration of Data Center land use applications and building permits within the unincorporated area of Sedgwick County",
       "dc_specific": true,
-      "status": "in effect",
-      "status_as_of": "2026-11-29",
+      "status": "extension reported",
+      "status_as_of": "2026-12-02",
       "replaced_by": "",
-      "notes": "Interim Development Control for Data Centers: Resolution No. 014-2026 adopted 2026-01-14 (90 days to 2026-04-17); extended three times by BoCC. Extension dates are taken from the county's 'This Week in Sedgwick County' updates (posted on the Wednesday BoCC meeting days 2026-03-04, 2026-05-06, 2026-09-02) and are consistent with the Resolution 95-2026 recital; the extension resolutions for March and September were not retrieved. Discrepancy: the March update says through June 11, 2026 while the Resolution 95-2026 recital says June 12, 2026. Resolution 95-2026 (second extension) ends at the earlier of September 11, 2026 or the effective date of Wichita-Sedgwick County Unified Zoning Code data center provisions, and takes effect after publication. The 2026-09-02 update says the third extension runs to December 24, 2026; whether permanent zoning provisions have taken effect earlier was not found. Applies to the unincorporated county only; Wichita city is separate. Do not confuse with Resolution 120-2026 (July 2026), which is a solar (SECS) interim control. Expires within a month of the as-of date; no later action found.",
+      "notes": "November 29 review: Interim Development Control for Data Centers: Resolution No. 014-2026 adopted 2026-01-14 (90 days to 2026-04-17); extended three times by BoCC. Extension dates are taken from the county's 'This Week in Sedgwick County' updates (posted on the Wednesday BoCC meeting days 2026-03-04, 2026-05-06, 2026-09-02) and are consistent with the Resolution 95-2026 recital; the extension resolutions for March and September were not retrieved. Discrepancy: the March update says through June 11, 2026 while the Resolution 95-2026 recital says June 12, 2026. Resolution 95-2026 (second extension) ends at the earlier of September 11, 2026 or the effective date of Wichita-Sedgwick County Unified Zoning Code data center provisions, and takes effect after publication. The 2026-09-02 update says the third extension runs to December 24, 2026; whether permanent zoning provisions have taken effect earlier was not found. Applies to the unincorporated county only; Wichita city is separate. Do not confuse with Resolution 120-2026 (July 2026), which is a solar (SECS) interim control. Expires within a month of the as-of date; no later action found. December 27 follow-up: county reports a fourth extension through April 22, 2027. Separate solar extension excluded. Signed resolution, effective date and possible later conditions unverified.",
       "actions": [
         {
           "action": "adopt",
@@ -696,6 +696,19 @@
           "url": "https://www.sedgwickcounty.org/communications/news-releases/this-week-in-sedgwick-county-sept-2-2026/",
           "locator": "County weekly update, BoCC items",
           "evidence": "BoCC approved an extension of the Data Centers Interim Development Control to Dec. 24, 2026.",
+          "instrument_status": "adoption reported by issuer"
+        },
+        {
+          "action": "extend",
+          "date": "2026-12-02",
+          "effective": "unknown",
+          "ends": "2027-04-22",
+          "pauses": "Data center interim development control. The update does not restate boundaries or permit types.",
+          "exemptions": "unknown",
+          "instrument": "County board update, December 2, 2026",
+          "url": "https://www.sedgwickcounty.org/communications/news-releases/this-week-in-sedgwick-county-dec-2-2026/",
+          "locator": "Board of County Commissioners, data centers item. Archived text excerpt only, not the resolution.",
+          "evidence": "BoCC approved an extension of the interim development control for data centers through April 22, 2027.",
           "instrument_status": "adoption reported by issuer"
         }
       ]

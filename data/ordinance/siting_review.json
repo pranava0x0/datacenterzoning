@@ -1,0 +1,84 @@
+{
+  "reviewed": "2026-12-27",
+  "places": {
+    "va-ches-cup": {
+      "status": "Hearing pause · end unconfirmed",
+      "summary": "Council paused application hearings for eight months on July 21, 2026 and deferred the policy. Separately, on August 18 it adopted conditional use review in M-1 and M-2. Check whether the parcel is in Coastal Virginia Commerce Park, where the city describes a by-right exception.",
+      "question": "Ask for the hearing calendar, zoning district and utility extension decision. The adoption date alone does not establish when hearings resume.",
+      "tools": "For data centers expected at conditional use filing to need at least 100 MW from the retail utility, Chesapeake calls for both sound and water impacts in the assessment, within practicability and timing limits. The ordinance requires public water and approved public wastewater service and prohibits private groundwater systems.",
+      "sources": [
+        ["City timeline and park exception", "va-ches-cup"],
+        ["PLN-TXT-2026-001 §13-3400, pp. 4–6", "va-ches-water"]
+      ]
+    },
+    "va-va-sound": {
+      "status": "State statute · assessment before approval",
+      "summary": "For a new facility expected at filing to need at least 100 MW from its retail electric utility, check whether it seeks rezoning, a special exception or a special use permit. Read subsection F for changes to previously approved sites.",
+      "question": "Look for the applicant’s sound study and the utility’s substation and voltage information. Check which local noise limits the reviewer used.",
+      "tools": "Before those approvals, localities must require a practicable sound assessment for homes and schools within 500 feet of the property boundary. They may require groundwater and surface water review. Both follow the statutory timetable. The 500 feet defines study coverage, not a setback.",
+      "sources": [
+        ["Virginia Code §15.2-2209.5 A–F", "https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2209.5/"],
+        ["Archived edition source", "va-va-sound"]
+      ]
+    },
+    "va-fx-noise": {
+      "status": "Adopted Sep 10 · effective Sep 11, 2024",
+      "summary": "Fairfax County’s standard separation from a residential district or residential use lot line is 200 feet for the building. Ground equipment needs 300 feet or separation by the principal building. Check special exceptions, street rights-of-way and prior approvals.",
+      "question": "Check county boundaries first. Ask for the site plan showing distances to the lot line and the location of fans and generators.",
+      "tools": "Compare the noise study submitted before site plan approval with the post-construction study due before the nonresidential use permit. Both address compliance with the county noise ordinance.",
+      "sources": [["County amendment §4102.6.A(4), (6) and transition provisions", "va-fx-noise"]]
+    },
+    "va-henrico-water": {
+      "status": "Adopted standards · effective on passage",
+      "summary": "In Henrico County’s principal use table, P means a provisional use permit. Check the permit conditions for the site and whether the facility is an accessory use.",
+      "question": "Ask for the equipment screening plan, generator test log and any approved cooling exception.",
+      "tools": "Enclose or screen equipment with opaque walls. Generator testing and maintenance run weekdays from 10 a.m. to 4 p.m. Emergency outages are separate. Public water and sewer are required. Water cooling must use a closed loop or recycled water unless the provisional use permit approves another system.",
+      "sources": [["Ordinance 1343 Table 4205, §24-4328(B) and clause 11", "va-henrico-water"]]
+    },
+    "nc-charlotte-pause": {
+      "status": "Extension effective Oct 26, 2026",
+      "summary": "Council adopted the extension on October 26. The original term expired November 5. The extended period began November 6 for new telecommunications and data storage applications in Charlotte and its extraterritorial jurisdiction. It ends with approval of new data center rules or policies, or by October 18, 2027, whichever comes first.",
+      "question": "Check the boundary and any later vote. The city FAQ gives conflicting October dates. Dates here follow sections 1 and 6 of the extension. Certain internal operations and statutory exemptions are excluded.",
+      "tools": "North Carolina allows time-limited pauses on development approvals with exceptions. For periods totaling at least 61 days, check §160D-601 notice and hearing records. Look for alternatives, affected approvals, duration and work schedule. Renewal requires reasonable and feasible steps and new facts or conditions. Check prior permits and complete special use applications under subsection (c).",
+      "sources": [
+        ["Extension §§1–3, 6", "nc-charlotte-pause"],
+        ["NC §160D-107(a)–(e)", "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-107.html"],
+        ["City FAQ and timeline", "https://www.charlottenc.gov/City-News/Data-Centers-Moratorium-FAQs"]
+      ]
+    },
+    "wa-seattle-moratorium": {
+      "status": "Passed June 9 · effective June 11, 2026",
+      "summary": "Seattle paused applications citywide to establish, expand or convert to a covered data center. Check the definition, including capacity over 20 MVA, and the limited exception for an operating facility adding up to 20 MVA.",
+      "question": "The 365-day term points to June 11, 2027. Check for early termination or renewal and the public hearing record.",
+      "tools": "Washington allows up to six months, or up to a year with a qualifying study plan. Each six-month renewal requires a further hearing and findings. Seattle’s work plan asks staff to consider noise monitoring and non-potable cooling water. These are study topics, not operating limits.",
+      "sources": [
+        ["Signed Ordinance 127447 §§2–5, 9, 12 and Attachment A", "wa-seattle-moratorium"],
+        ["RCW 36.70A.390", "https://app.leg.wa.gov/RCW/default.aspx?cite=36.70A.390"]
+      ]
+    },
+    "mi-rochester-pause": {
+      "status": "Extension adopted · effective date unverified here",
+      "summary": "Rochester Hills approved an extension on August 24, 2026. The minutes record a 7–0 vote on §138-5.301. The unsigned attachment proposes 180 additional days. Neither the prior September date nor a date calculated from the draft confirms expiry.",
+      "question": "The policy tracker cites Ordinance 203. Check its publication and effective date before relying on the draft’s site plan exception.",
+      "sources": [
+        ["Council minutes p. 6 · RES0224-2026", "https://roch.legistar.com/View.ashx?M=M&ID=1366719&GUID=0DDEAE98-042C-40EA-A2EA-F419D043DB06"],
+        ["Unsigned attachment §1(b)", "mi-rochester-pause"],
+        ["Ordinance 203 · access unverified", "https://mcclibraryfunctions.azurewebsites.us/api/ordinanceDownload/13170/1441445/pdf"]
+      ]
+    },
+    "ks-sedgwick-extension": {
+      "status": "Extension reported through April 22, 2027",
+      "summary": "The December 2 board update supersedes the September report’s December 24 end date. Earlier controls covered land use applications and building permits in unincorporated Sedgwick County, outside Wichita city limits.",
+      "question": "Check the signed resolution for effective date, changes in scope and early termination. The board update does not give those details.",
+      "sources": [["County board update · Dec 2", "https://www.sedgwickcounty.org/communications/news-releases/this-week-in-sedgwick-county-dec-2-2026/"], ["Earlier update · Sep 2", "ks-sedgwick-extension"]]
+    },
+    "tx-place-4827000-pending-2": {
+      "status": "Proposed · no adoption verified",
+      "summary": "Fort Worth lists a proposed 90-day pause on new data center development. Its tentative schedule puts a second hearing and first reading on January 12, 2027 and an adoption vote on February 23. Neither scheduled event establishes a start date.",
+      "question": "Check the council vote and final text. The Texas agency permit pause is a separate state action.",
+      "tools": "Recommendations include testing for low-frequency noise, verifying acoustic performance and metering water by use. Check which measures, if any, appear in an adopted standard or service agreement.",
+      "sources": [["City schedule and recommendations, pillars 2–3", "https://www.fortworthtexas.gov/departments/city-manager/datacenters"]],
+      "tracker_id": "fort-worth-tx-2026-08"
+    }
+  }
+}
